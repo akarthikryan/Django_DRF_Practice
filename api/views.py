@@ -1,0 +1,93 @@
+from django.shortcuts import render, get_object_or_404
+from rest_framework.views import APIView
+from students.models import Student
+from employees.models import Employee
+from . serializers import studentSerializer, employeeSerializer
+from rest_framework.response import Response
+from rest_framework import status
+from rest_framework.decorators import api_view
+from rest_framework import mixins, generics
+# def studentsView(request):
+#      students = Student.objects.all()
+#      #Manually Serializing the querset
+#      students_list = list(students.values())
+#      return JsonResponse(students_list, safe=False)
+
+
+@api_view(['GET', 'POST'])
+def studentsView(request):
+     if request.method == 'GET':
+          students = Student.objects.all()
+          serializer = studentSerializer(students, many=True)
+          return Response(serializer.data, status=status.HTTP_200_OK)
+     elif request.method == 'POST':
+          serializer = studentSerializer(data=request.data)
+          if serializer.is_valid():
+               serializer.save()
+               return Response(serializer.data, status=status.HTTP_201_CREATED)
+          return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+     
+@api_view(['GET','PUT','DELETE'])    
+def StudentDetailView(request, pk):
+     student = get_object_or_404(Student, pk=pk)
+     if request.method == 'GET':
+          serializer = studentSerializer(student)
+          return Response(serializer.data, status=status.HTTP_200_OK)
+     elif request.method == 'PUT':
+          serializer = studentSerializer(student, data=request.data)
+          if serializer.is_valid():
+               serializer.save()
+               return Response(serializer.data, status=status.HTTP_200_OK)
+          else:
+               return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+     elif request.method == 'DELETE':
+          student.delete()
+          return Response(status=status.HTTP_204_NO_CONTENT)
+     
+     
+#APIView     
+# class Employees(APIView):
+#      def get(self, request):
+#           employees = Employee.objects.all()
+#           serializer = employeeSerializer(employees, many=True)
+#           return Response(serializer.data, status=status.HTTP_200_OK)
+     
+#      def post(self, request):
+#           serializer = employeeSerializer(data=request.data)
+#           if serializer.is_valid():
+#                serializer.save()
+#                return Response(serializer.data, status=status.HTTP_201_CREATED)
+#           return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+     
+# class employeeDetail(APIView):
+#      def get_object(self, pk):
+#           return get_object_or_404(Employee, pk=pk)
+     
+#      def get(self, request, pk):
+#           employee = self.get_object(pk)
+#           serializer = employeeSerializer(employee)
+#           return Response(serializer.data, status=status.HTTP_200_OK)
+     
+#      def put(self, request, pk):
+#           employee = self.get_object(pk)
+#           serializer = employeeSerializer(employee, data=request.data)
+#           if serializer.is_valid():
+#                serializer.save()
+#                return Response(serializer.data, status=status.HTTP_200_OK)
+#           return Response(serializer.errors, status=status.HTTP_404_NOT_FOUND)
+     
+#      def delete(self, request, pk):
+#           employee = self.get_object(pk)
+#           employee.save()
+#           return Response(status=status.HTTP_204_NO_CONTENT)
+     
+     
+# Mixins
+class Employees(mixins.ListModelMixin, generics.GenericAPIView):
+     pass
+     
+     
+     
+     
+class employeeDetail(mixins.ListModelMixin, generics.GenericAPIView):
+     pass
