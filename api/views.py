@@ -6,7 +6,7 @@ from . serializers import studentSerializer, employeeSerializer
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.decorators import api_view
-from rest_framework import mixins, generics
+from rest_framework import mixins, generics, viewsets
 # def studentsView(request):
 #      students = Student.objects.all()
 #      #Manually Serializing the querset
@@ -109,12 +109,43 @@ def StudentDetailView(request, pk):
 
 
 # GENERICS
-class Employees(generics.ListCreateAPIView):
+# class Employees(generics.ListCreateAPIView):
+#      queryset = Employee.objects.all()
+#      serializer_class = employeeSerializer
+     
+     
+# class employeeDetail(generics.RetrieveUpdateDestroyAPIView):
+#       queryset = Employee.objects.all()
+#       serializer_class = employeeSerializer
+#       lookup_field = 'pk' # used identify the data which data needs to fetch
+
+# Viewset
+# class EmployeeViewset(viewsets.ViewSet):
+#      def list(self, request):
+#           employees = Employee.objects.all()
+#           serializer = employeeSerializer(employees, many=True)
+#           return Response(serializer.data)
+     
+#      def create(self, request):
+#           serializer = employeeSerializer(data = request.data)
+#           if serializer.is_valid():
+#                serializer.save()
+#                return Response(serializer.data, status=status.HTTP_201_CREATED)
+#           return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+     
+#      def retrieve(self, request, pk):
+#           employee = get_object_or_404(Employee, pk=pk)
+#           serializer = employeeSerializer(employee)
+#           return Response(serializer.data, status=status.HTTP_200_OK)
+     
+#      def update(self, request, pk):
+#           employee = get_object_or_404(Employee, pk=pk)
+#           serializer = employeeSerializer(employee, data=request.data)
+#           if serializer.is_valid():
+#                serializer.save()
+#                return Response(serializer.data, status=status.HTTP_200_OK)
+#           return Response(serializer.errors, status=status.HTTP_404_NOT_FOUND)
+
+class EmployeeViewset(viewsets.ModelViewSet):
      queryset = Employee.objects.all()
      serializer_class = employeeSerializer
-     
-     
-class employeeDetail(generics.RetrieveUpdateDestroyAPIView):
-      queryset = Employee.objects.all()
-      serializer_class = employeeSerializer
-      lookup_field = 'pk' # used identify the data which data needs to fetch
