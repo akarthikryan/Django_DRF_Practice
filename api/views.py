@@ -7,6 +7,8 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework import mixins, generics, viewsets
+from rest_framework.filters import SearchFilter
+from django_filters.rest_framework import DjangoFilterBackend
 # def studentsView(request):
 #      students = Student.objects.all()
 #      #Manually Serializing the querset
@@ -149,3 +151,6 @@ def StudentDetailView(request, pk):
 class EmployeeViewset(viewsets.ModelViewSet):
      queryset = Employee.objects.all()
      serializer_class = employeeSerializer
+     filterset_fields = ['designation']
+     filter_backends = [SearchFilter, DjangoFilterBackend]
+     search_fields = ['emp_name']
